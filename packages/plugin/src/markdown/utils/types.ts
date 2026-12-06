@@ -136,4 +136,9 @@ export interface VitepressDemoBoxConfig {
    * @en The configuration of the custom playground platform
    */
   playground?: Playground;
+  /**
+   * @cn 打开源文件的协议模板，{file} 会被替换为源文件的绝对路径，默认为 'vscode://file/{file}'
+   * @en The protocol template for opening the source file, {file} will be replaced with the absolute path of the source file, default is 'vscode://file/{file}'
+   */
+  editorProtocol?: string;
 }

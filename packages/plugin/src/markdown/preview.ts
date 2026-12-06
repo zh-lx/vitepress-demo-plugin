@@ -59,6 +59,8 @@ export const transformPreview = (
   } = attributes;
   const mdFilePath = mdFile.realPath ?? mdFile.path;
   const dirPath = demoDir || path.dirname(mdFilePath);
+  // 仅开发模式下向组件下发源文件的绝对路径（供在 Vscode 中打开）；判断不确定时一律视为非开发模式，避免绝对路径进入构建产物
+  const isDev = process.env.NODE_ENV === 'development';
 
   if (attributes.order) {
     order = attributes.order;
@@ -319,7 +321,27 @@ export const transformPreview = (
     preact: componentPreactPath,
     html: componentHtmlPath,
   };
-  const files = readPreviewFiles(inputFiles, componentPaths, dirPath);
+  const files = readPreviewFiles(inputFiles, componentPaths, dirPath, isDev);
+
+  // 入口文件的路径注释数据，直接使用 demo 标签属性的原始值
+  const codePaths = {
+    vue: attributes.vuePath || '',
+    react: attributes.reactPath || '',
+    svelte: attributes.sveltePath || '',
+    solid: attributes.solidPath || '',
+    preact: attributes.preactPath || '',
+    html: attributes.htmlPath || '',
+  };
+
+  // 入口文件的绝对路径，仅开发模式（供在 Vscode 中打开）时下发
+  const absCodePaths = {
+    vue: isDev && componentProps.vue ? componentVuePath : '',
+    react: isDev && componentProps.react ? componentReactPath : '',
+    svelte: isDev && componentProps.svelte ? componentSveltePath : '',
+    solid: isDev && componentProps.solid ? componentSolidPath : '',
+    preact: isDev && componentProps.preact ? componentPreactPath : '',
+    html: isDev && componentProps.html ? componentHtmlPath : '',
+  };
 
   // 国际化
   let locale = '';
@@ -366,6 +388,9 @@ export const transformPreview = (
       codesandbox="${encodeURIComponent(JSON.stringify(codesandbox))}"
       playground="${encodeURIComponent(JSON.stringify(playground))}"
       files="${encodeURIComponent(JSON.stringify(files))}"
+      codePaths="${encodeURIComponent(JSON.stringify(codePaths))}"
+      absCodePaths="${encodeURIComponent(JSON.stringify(absCodePaths))}"
+      editorProtocol="${config?.editorProtocol || 'vscode://file/{file}'}"
       scope="${scopeValue || ''}"
       htmlWriteWay="${htmlWriteWayValue}"
       background="${backgroundValue}"

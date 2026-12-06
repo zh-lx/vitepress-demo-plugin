@@ -21,6 +21,7 @@ import CodeSandboxIcon from './icons/codesandbox.vue';
 import StackblitzIcon from './icons/stackblitz.vue';
 import GithubIcon from './icons/github.vue';
 import GitlabIcon from './icons/gitlab.vue';
+import VscodeIcon from './icons/vscode.vue';
 import VueLogoIcon from './icons/vue.vue';
 import ReactLogoIcon from './icons/react.vue';
 import SvelteLogoIcon from './icons/svelte.vue';
@@ -33,6 +34,7 @@ import { useNameSpace } from './utils/namespace';
 import { useCodeFold } from './utils/fold';
 import { useCodeCopy } from './utils/copy';
 import { genHtmlCode } from './utils/template';
+import { withPathComment } from './utils/path-comment';
 import { ComponentType } from '@/constant/type';
 import { Platform } from '@/markdown/preview';
 import { codeToHtml } from 'shiki';
@@ -68,6 +70,9 @@ interface VitepressDemoBoxProps {
   codesandbox?: string;
   scope?: string;
   files: string;
+  codePaths?: string;
+  absCodePaths?: string;
+  editorProtocol?: string;
   lightTheme?: string;
   darkTheme?: string;
   theme?: string;
@@ -91,6 +96,7 @@ const props = withDefaults(defineProps<VitepressDemoBoxProps>(), {
   github: '',
   gitlab: '',
   htmlWriteWay: 'write',
+  editorProtocol: 'vscode://file/{file}',
 });
 
 const emit = defineEmits(['mount']);
@@ -124,7 +130,7 @@ const codesandbox = computed<Platform>(() => {
 
 const activeFile = ref<string>('');
 const currentFiles = computed<
-  Record<string, { code: string; filename: string }>
+  Record<string, { code: string; filename: string; absPath?: string }>
 >(() => {
   const files = JSON.parse(decodeURIComponent(props.files || '{}'));
   const result = files[type.value];
@@ -162,11 +168,22 @@ const ns = useNameSpace();
 const { isCodeFold, setCodeFold } = useCodeFold();
 const { clickCopy } = useCodeCopy();
 
+// 入口文件的路径注释数据（key 为语言类型）
+const codePathsMap = computed<Record<string, string>>(() => {
+  return JSON.parse(decodeURIComponent(props.codePaths || '{}'));
+});
+
 const currentCode = computed(() => {
   if (currentFiles.value && currentFiles.value[activeFile.value]) {
-    return currentFiles.value[activeFile.value].code;
+    const file = currentFiles.value[activeFile.value];
+    // 注释路径直接使用引入文件时书写的原始路径
+    return withPathComment(file.code, file.filename, file.filename);
   }
-  return props[`${type.value}Code` as keyof VitepressDemoBoxProps];
+  return withPathComment(
+    props[`${type.value}Code` as keyof VitepressDemoBoxProps] as string,
+    codePathsMap.value[type.value],
+    fileType.value,
+  );
 });
 
 const demoCode = computed(() => {
@@ -241,6 +258,29 @@ const openGithub = () => {
 const openGitlab = () => {
   window.open(props.gitlab, '_blank');
 };
+
+// 入口文件的绝对路径数据，仅开发模式有值（供在 Vscode 中打开）
+const absCodePathsMap = computed<Record<string, string>>(() => {
+  return JSON.parse(decodeURIComponent(props.absCodePaths || '{}'));
+});
+
+// 当前激活文件的绝对路径，仅开发模式有值
+const currentAbsPath = computed(() => {
+  if (currentFiles.value && currentFiles.value[activeFile.value]) {
+    return currentFiles.value[activeFile.value].absPath || '';
+  }
+  return absCodePathsMap.value[type.value] || '';
+});
+
+function openSourceFile() {
+  if (currentAbsPath.value) {
+    // 按协议模板打开源文件，{file} 替换为绝对路径
+    location.href = props.editorProtocol.replace(
+      '{file}',
+      encodeURI(currentAbsPath.value),
+    );
+  }
+}
 
 watch(
   () => (type as any).value,
@@ -700,6 +740,9 @@ watch(
         </Tooltip>
         <Tooltip :content="i18n.openInGitlab" v-if="gitlab">
           <GitlabIcon @click="openGitlab" />
+        </Tooltip>
+        <Tooltip :content="i18n.openInVscode" v-if="currentAbsPath">
+          <VscodeIcon @click="openSourceFile" />
         </Tooltip>
         <Tooltip :content="i18n.collapseCode" v-if="!isCodeFold">
           <CodeCloseIcon @click="setCodeFold(true)" />
