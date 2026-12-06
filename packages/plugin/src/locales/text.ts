@@ -9,6 +9,8 @@ export interface LocaleText {
   copySuccess: string;
   copyFail: string;
   openInPlayground: string;
+  fullscreen: string;
+  exitFullscreen: string;
 }
 
 export type Locale = {
@@ -26,6 +28,8 @@ export const CN: LocaleText = {
   copySuccess: '已将代码复制至剪切板！',
   copyFail: '复制失败！',
   openInPlayground: '在 Playground 中打开',
+  fullscreen: '全屏',
+  exitFullscreen: '退出全屏',
 };
 
 export const EN: LocaleText = {
@@ -38,5 +42,7 @@ export const EN: LocaleText = {
   copyCode: 'Copy Code',
   copySuccess: 'The code has been copied to the clipboard!',
   copyFail: 'Failed to copy the code!',
-  openInPlayground: 'Open in Playground'
+  openInPlayground: 'Open in Playground',
+  fullscreen: 'Fullscreen',
+  exitFullscreen: 'Exit Fullscreen'
 };

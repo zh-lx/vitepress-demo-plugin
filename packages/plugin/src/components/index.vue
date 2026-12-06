@@ -14,6 +14,8 @@ import CodeOpenIcon from './icons/code-open.vue';
 import CodeCloseIcon from './icons/code-close.vue';
 import PlaygroundIcon from './icons/playground.vue';
 import CopyIcon from './icons/copy.vue';
+import FullscreenIcon from './icons/fullscreen.vue';
+import FullscreenExitIcon from './icons/fullscreen-exit.vue';
 import FoldIcon from './icons/fold.vue';
 import CodeSandboxIcon from './icons/codesandbox.vue';
 import StackblitzIcon from './icons/stackblitz.vue';
@@ -96,9 +98,11 @@ onMounted(() => {
   emit('mount');
   initI18n();
   observeI18n();
+  document.addEventListener('fullscreenchange', handleFullscreenChange);
 });
 onUnmounted(() => {
   unobserveI18n();
+  document.removeEventListener('fullscreenchange', handleFullscreenChange);
 });
 
 function initI18n() {
@@ -270,6 +274,23 @@ const clickCodeCopy = async () => {
     successful,
   );
 };
+
+const containerRef = ref<HTMLElement>();
+const isFullscreen = ref(false);
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    containerRef.value?.requestFullscreen();
+  }
+}
+
+function handleFullscreenChange() {
+  isFullscreen.value = document.fullscreenElement === containerRef.value;
+  // 全屏切换后宽度变化，重新计算代码块高度
+  updateCodeBlockHeight();
+}
 
 const activePlaygroundContent = computed(() => {
   return props[`${type.value}Playground` as keyof VitepressDemoBoxProps];
@@ -609,7 +630,7 @@ watch(
 </script>
 
 <template>
-  <div :class="[ns.e('container')]">
+  <div :class="[ns.e('container')]" ref="containerRef">
     <!-- 预览区 -->
     <section
       :class="[ns.bem('preview'), 'vp-raw']"
@@ -689,6 +710,12 @@ watch(
         <Tooltip :content="i18n.copyCode">
           <CopyIcon @click="clickCodeCopy" />
         </Tooltip>
+        <Tooltip :content="i18n.fullscreen" v-if="!isFullscreen">
+          <FullscreenIcon @click="toggleFullscreen" />
+        </Tooltip>
+        <Tooltip :content="i18n.exitFullscreen" v-else>
+          <FullscreenExitIcon @click="toggleFullscreen" />
+        </Tooltip>
       </div>
     </section>
 
@@ -755,6 +782,21 @@ html.dark .shiki span {
   .#{$defaultPrefix}-description,
   .#{$defaultPrefix}-source {
     width: 100%;
+  }
+}
+
+.#{$defaultPrefix}__container:fullscreen {
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  overflow-y: auto;
+  background: var(--vp-c-bg);
+  display: flex;
+  flex-direction: column;
+
+  // 预览区拉伸填充剩余高度，将工具栏推至屏幕底部；内容超高时保持自身高度正常滚动
+  > .#{$defaultPrefix}-preview {
+    flex: 1 0 auto;
   }
 }
 
