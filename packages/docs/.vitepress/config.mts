@@ -227,6 +227,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [
+      codeInspectorPlugin({
+        bundler: 'vite',
+      }),
       svelte(),
       // 仅处理 React 的 .tsx demo，排除 preact/solid
       react({ include: /(?<!\.preact|\.solid)\.tsx$/ }),
@@ -239,9 +242,6 @@ export default defineConfig({
       }),
       // 仅处理 *.solid.tsx 文件，避免影响 React 的 .tsx demo
       solid({ include: [/\.solid\.tsx$/] }),
-      codeInspectorPlugin({
-        bundler: 'vite',
-      }),
     ],
   },
 });
