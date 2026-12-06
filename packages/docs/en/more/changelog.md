@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 1.8.1
+
+- 🎉 feat: Support full-screen display of Demo [#116](https://github.com/zh-lx/vitepress-demo-plugin/pull/116)
+
 ## 1.8.0
 
 - 🎉 feat: Support svelte, solid.js and preact [#114](https://github.com/zh-lx/vitepress-demo-plugin/pull/114)

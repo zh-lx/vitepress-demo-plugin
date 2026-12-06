@@ -1,5 +1,9 @@
 # 更新日志
 
+## 1.8.1
+
+- 🎉 feat: 支持 Demo 全屏展示 [#116](https://github.com/zh-lx/vitepress-demo-plugin/pull/116)
+
 ## 1.8.0
 
 - 🎉 feat: 支持 svelte, solid.js 和 preact [#114](https://github.com/zh-lx/vitepress-demo-plugin/pull/114)
