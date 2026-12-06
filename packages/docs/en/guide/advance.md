@@ -325,6 +325,39 @@ When expanding the code, `vitepress-demo-plugin` will automatically inject a com
 
 In multiple files mode, the code displayed in each file tab will be injected with the import path of its own file.
 
+## Open in Vscode
+
+When running the docs site locally (e.g. `docs:dev` with `NODE_ENV` set to `development`), a Vscode icon button will be displayed in the demo toolbar. Clicking it will open the currently displayed demo source file in your locally installed Vscode via the `vscode://file/` protocol, making it easy to locate and edit the source code while writing docs:
+
+<demo vue="demo.vue" />
+
+In multiple files mode, the opened file corresponds to the currently active file tab.
+
+### Custom Open Protocol
+
+By default, the source file is opened in Vscode via the `vscode://file/` protocol. You can also customize the protocol template through the `editorProtocol` option, where `{file}` in the template will be replaced with the absolute path of the source file. For example, to open with Cursor or JetBrains editors:
+
+```ts
+import { defineConfig } from 'vitepress';
+import { vitepressDemoPlugin } from 'vitepress-demo-plugin/markdown';
+
+export default defineConfig({
+  // other configs...
+  markdown: {
+    config(md) {
+      md.use(vitepressDemoPlugin, {
+        editorProtocol: 'cursor://file/{file}', // [!code ++]
+        // or JetBrains: 'jetbrains://idea/open?file={file}' // [!code ++]
+      });
+    },
+  },
+});
+```
+
+::: tip Note
+This button is only displayed in dev mode. When running `docs:build`, the absolute paths of source files will not be included in the output, and the button will not be displayed on the deployed docs site, so the directory structure of the build machine will not be leaked.
+:::
+
 ## Internationalization
 
 You can configure the internationalization text of the code display component through the `locale` parameter. `locale` is a key-value pair object, where the `key` corresponds to the `lang` attribute configured in your `vitepress` multilingual settings, and the `value` can be either `'zh-CN' | 'en-US' | LocaleText`.

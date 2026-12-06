@@ -35,6 +35,11 @@ export interface PreviewFile {
   filename: string;
   entry?: boolean;
   path?: string;
+  /**
+   * @cn 源码文件的绝对路径，仅在开发模式下填充，供在 Vscode 中打开
+   * @en The absolute path of the source file, only filled in dev mode for opening in Vscode
+   */
+  absPath?: string;
 }
 
 export const DEFAULT_TITLE = 'vitepress-demo';

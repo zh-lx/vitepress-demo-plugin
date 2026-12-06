@@ -324,6 +324,39 @@ export default defineConfig({
 
 多文件模式下，每个文件 tab 展示的代码都会注入对应文件自己的引入路径。
 
+## 在 Vscode 中打开
+
+本地启动文档站（如 `docs:dev` 且 `NODE_ENV` 为 `development`）时，demo 的工具栏会显示一个 Vscode 图标按钮，点击后会通过 `vscode://file/` 协议用本机安装的 Vscode 打开当前展示的 demo 源码文件，方便开发者在编写文档时快速定位和编辑源码：
+
+<demo vue="demo.vue" />
+
+多文件模式下，打开的文件与当前激活的文件 tab 一一对应。
+
+### 自定义打开协议
+
+默认通过 `vscode://file/` 协议使用 Vscode 打开源文件。你也可以通过 `editorProtocol` 配置自定义协议模板，模板中的 `{file}` 会被替换为源文件的绝对路径。例如使用 Cursor 或 JetBrians 系列编辑器打开：
+
+```ts
+import { defineConfig } from 'vitepress';
+import { vitepressDemoPlugin } from 'vitepress-demo-plugin/markdown';
+
+export default defineConfig({
+  // other configs...
+  markdown: {
+    config(md) {
+      md.use(vitepressDemoPlugin, {
+        editorProtocol: 'cursor://file/{file}', // [!code ++]
+        // 或 Jetbrains 系列：'jetbrains://idea/open?file={file}' // [!code ++]
+      });
+    },
+  },
+});
+```
+
+::: tip 注意
+该按钮仅在开发模式下显示。执行 `docs:build` 构建时，源文件的绝对路径不会被打进产物，部署后的文档站也不会展示该按钮，因此不会泄露构建机器的目录结构。
+:::
+
 ## 国际化
 
 你可以通过 `locale` 参数配置代码展示组件的国际化文案。`locale` 是一个键值对对象，`key` 为你 `vitepress` 中配置的多语言的 `lang` 属性，`value` 为 `'zh-CN' | 'en-US' | LocaleText`。

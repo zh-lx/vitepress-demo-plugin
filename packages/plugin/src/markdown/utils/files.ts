@@ -25,6 +25,7 @@ export const readPreviewFiles = (
   inputFiles: InputFiles,
   componentPaths: ComponentPaths,
   baseDir: string,
+  enableAbsPath?: boolean,
 ): PreviewFiles => {
   const files: PreviewFiles = {
     vue: {},
@@ -68,6 +69,9 @@ export const readPreviewFiles = (
             path.dirname(componentPaths[type]),
             absolutePath,
           );
+          if (enableAbsPath) {
+            files[type][file].absPath = absolutePath;
+          }
         } else {
           delete files[type][file];
         }
