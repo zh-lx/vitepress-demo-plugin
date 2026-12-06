@@ -321,6 +321,16 @@ export const transformPreview = (
   };
   const files = readPreviewFiles(inputFiles, componentPaths, dirPath);
 
+  // 入口文件的路径注释数据，直接使用 demo 标签属性的原始值
+  const codePaths = {
+    vue: attributes.vuePath || '',
+    react: attributes.reactPath || '',
+    svelte: attributes.sveltePath || '',
+    solid: attributes.solidPath || '',
+    preact: attributes.preactPath || '',
+    html: attributes.htmlPath || '',
+  };
+
   // 国际化
   let locale = '';
   if (config?.locale && typeof config.locale === 'object') {
@@ -366,6 +376,7 @@ export const transformPreview = (
       codesandbox="${encodeURIComponent(JSON.stringify(codesandbox))}"
       playground="${encodeURIComponent(JSON.stringify(playground))}"
       files="${encodeURIComponent(JSON.stringify(files))}"
+      codePaths="${encodeURIComponent(JSON.stringify(codePaths))}"
       scope="${scopeValue || ''}"
       htmlWriteWay="${htmlWriteWayValue}"
       background="${backgroundValue}"

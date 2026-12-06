@@ -317,6 +317,14 @@ export default defineConfig({
 });
 ```
 
+## Source Code Path Comment
+
+When expanding the code, `vitepress-demo-plugin` will automatically inject a comment at the very beginning of the code, displaying the path written in the `vue/react/svelte/solid/preact/html` attribute when the source file is imported, making it easy for readers to locate the demo source code:
+
+<demo vue="demo.vue" />
+
+In multiple files mode, the code displayed in each file tab will be injected with the import path of its own file.
+
 ## Internationalization
 
 You can configure the internationalization text of the code display component through the `locale` parameter. `locale` is a key-value pair object, where the `key` corresponds to the `lang` attribute configured in your `vitepress` multilingual settings, and the `value` can be either `'zh-CN' | 'en-US' | LocaleText`.

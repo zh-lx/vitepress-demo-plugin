@@ -316,6 +316,14 @@ export default defineConfig({
 });
 ```
 
+## 源码路径注释
+
+展开代码时，`vitepress-demo-plugin` 会在代码的最前面自动注入一行注释，展示引入源码文件时在 `vue/react/svelte/solid/preact/html` 属性中书写的路径，方便读者定位 demo 源码的位置：
+
+<demo vue="demo.vue" />
+
+多文件模式下，每个文件 tab 展示的代码都会注入对应文件自己的引入路径。
+
 ## 国际化
 
 你可以通过 `locale` 参数配置代码展示组件的国际化文案。`locale` 是一个键值对对象，`key` 为你 `vitepress` 中配置的多语言的 `lang` 属性，`value` 为 `'zh-CN' | 'en-US' | LocaleText`。

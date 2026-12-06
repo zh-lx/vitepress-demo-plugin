@@ -33,6 +33,7 @@ import { useNameSpace } from './utils/namespace';
 import { useCodeFold } from './utils/fold';
 import { useCodeCopy } from './utils/copy';
 import { genHtmlCode } from './utils/template';
+import { withPathComment } from './utils/path-comment';
 import { ComponentType } from '@/constant/type';
 import { Platform } from '@/markdown/preview';
 import { codeToHtml } from 'shiki';
@@ -68,6 +69,7 @@ interface VitepressDemoBoxProps {
   codesandbox?: string;
   scope?: string;
   files: string;
+  codePaths?: string;
   lightTheme?: string;
   darkTheme?: string;
   theme?: string;
@@ -162,11 +164,22 @@ const ns = useNameSpace();
 const { isCodeFold, setCodeFold } = useCodeFold();
 const { clickCopy } = useCodeCopy();
 
+// 入口文件的路径注释数据（key 为语言类型）
+const codePathsMap = computed<Record<string, string>>(() => {
+  return JSON.parse(decodeURIComponent(props.codePaths || '{}'));
+});
+
 const currentCode = computed(() => {
   if (currentFiles.value && currentFiles.value[activeFile.value]) {
-    return currentFiles.value[activeFile.value].code;
+    const file = currentFiles.value[activeFile.value];
+    // 注释路径直接使用引入文件时书写的原始路径
+    return withPathComment(file.code, file.filename, file.filename);
   }
-  return props[`${type.value}Code` as keyof VitepressDemoBoxProps];
+  return withPathComment(
+    props[`${type.value}Code` as keyof VitepressDemoBoxProps] as string,
+    codePathsMap.value[type.value],
+    fileType.value,
+  );
 });
 
 const demoCode = computed(() => {
